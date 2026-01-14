@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Org Tarot</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Space Mono', monospace;
+      background: #e9e4dc;
+      background-image: 
+        radial-gradient(ellipse at 30% 20%, rgba(199, 108, 91, 0.03) 0%, transparent 50%),
+        radial-gradient(ellipse at 70% 70%, rgba(180, 140, 100, 0.02) 0%, transparent 50%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+      overflow-x: hidden;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 900px;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .screen.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* INTRO SCREEN */
+    .intro-content {
+      text-align: center;
+      max-width: 500px;
+    }
+
+    .intro-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(36px, 8vw, 56px);
+      color: #1a1a1a;
+      margin-bottom: 16px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards;
+    }
+
+    .intro-subtitle {
+      font-family: 'Libre Baskerville', serif;
+      font-size: clamp(14px, 3vw, 18px);
+      color: #555;
+      font-style: italic;
+      margin-bottom: 48px;
+      line-height: 1.6;
+      opacity: 0;
+      animation: fadeUp 0.6s ease 0.15s forwards;
+    }
+
+    .intro-positions {
+      display: flex;
+      justify-content: center;
+      gap: clamp(24px, 6vw, 48px);
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.6s ease 0.3s forwards;
+    }
+
+    .intro-position {
+      text-align: center;
+      opacity: 0.7;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .intro-position:nth-child(1) { animation: gentleFloat 4s ease-in-out infinite; }
+    .intro-position:nth-child(2) { animation: gentleFloat 4.5s ease-in-out infinite 0.5s; }
+    .intro-position:nth-child(3) { animation: gentleFloat 5s ease-in-out infinite 1s; }
+    .intro-position:nth-child(4) { animation: gentleFloat 4.2s ease-in-out infinite 1.5s; }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .intro-position:hover {
+      opacity: 1;
+      transform: translateY(-4px);
+    }
+
+    .intro-position-num {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(28px, 6vw, 40px);
+      color: #c76c5b;
+      line-height: 1;
+    }
+
+    .intro-position-name {
+      font-size: clamp(8px, 1.5vw, 10px);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #8b7355;
+      margin-top: 8px;
+    }
+
+    .intro-whisper {
+      font-family: 'Libre Baskerville', serif;
+      font-size: clamp(13px, 2.5vw, 16px);
+      color: #8b7355;
+      font-style: italic;
+      margin-bottom: 40px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease 0.45s forwards;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn-primary {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(12px, 2vw, 14px);
+      font-weight: 700;
+      color: #1a1a1a;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      padding: 20px 48px;
+      background: transparent;
+      border: 2px solid #1a1a1a;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.2s ease;
+      opacity: 0;
+      animation: fadeUp 0.6s ease 0.55s forwards;
+    }
+
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: #4a9c8c;
+      transform: translate(5px, 5px);
+      z-index: -1;
+      transition: transform 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translate(2px, 2px);
+    }
+
+    .btn-primary:hover::before {
+      transform: translate(3px, 3px);
+    }
+
+    /* SELECTION SCREEN */
+    .selection-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .selection-step {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: #4a9c8c;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .selection-position {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(28px, 6vw, 42px);
+      color: #1a1a1a;
+      margin-bottom: 16px;
+    }
+
+    .selection-prompt {
+      font-family: 'Libre Baskerville', serif;
+      font-size: clamp(14px, 2.5vw, 17px);
+      color: #555;
+      font-style: italic;
+      max-width: 480px;
+      line-height: 1.7;
+      margin: 0 auto;
+    }
+
+    .selected-display {
+      display: flex;
+      gap: clamp(8px, 2vw, 16px);
+      justify-content: center;
+      margin-bottom: 48px;
+      min-height: 100px;
+    }
+
+    .selected-slot {
+      width: clamp(50px, 10vw, 70px);
+      height: clamp(70px, 14vw, 95px);
+      background: rgba(0,0,0,0.03);
+      border-radius: 6px;
+      border: 2px dashed rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .selected-slot.filled {
+      background: #f5f1ea;
+      border: 2px solid #4a9c8c;
+      box-shadow: 0 4px 12px rgba(74, 156, 140, 0.2);
+    }
+
+    .selected-slot.current {
+      border-color: #c76c5b;
+      background: rgba(199, 108, 91, 0.05);
+      animation: pulse-border 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse-border {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(199, 108, 91, 0.3); }
+      50% { box-shadow: 0 0 0 8px rgba(199, 108, 91, 0); }
+    }
+
+    .selected-slot-num {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(14px, 3vw, 20px);
+      color: #c76c5b;
+    }
+
+    .selected-slot-name {
+      font-size: clamp(6px, 1vw, 7px);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #8b7355;
+      margin-top: 2px;
+    }
+
+    .card-stage {
+      width: 100%;
+      min-height: 320px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      perspective: 1000px;
+    }
+
+    .card-grid {
+      display: flex;
+      gap: clamp(12px, 2vw, 24px);
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* CARD STYLES */
+    .riso-card {
+      width: clamp(130px, 20vw, 160px);
+      height: clamp(195px, 30vw, 240px);
+      background: #f5f1ea;
+      border-radius: 8px;
+      padding: clamp(12px, 2vw, 16px);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 
+        2px 2px 0 rgba(0,0,0,0.06),
+        0 4px 16px rgba(0,0,0,0.05);
+      opacity: 0;
+      transform: translateY(40px) rotateX(20deg);
+    }
+
+    .riso-card.dealt {
+      opacity: 1;
+      transform: translateY(0) rotateX(0);
+    }
+
+    .riso-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      opacity: 0.08;
+      pointer-events: none;
+    }
+
+    .riso-card:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 
+        4px 12px 0 rgba(0,0,0,0.06),
+        0 20px 40px rgba(0,0,0,0.1);
+    }
+
+    .riso-card.selecting {
+      animation: cardSelect 0.4s ease forwards;
+    }
+
+    @keyframes cardSelect {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.1) rotate(-2deg); }
+      60% { transform: scale(0.95) rotate(1deg); }
+      100% { transform: scale(0) rotate(5deg); opacity: 0; }
+    }
+
+    .riso-icon {
+      width: 100%;
+      height: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .riso-shape {
+      position: absolute;
+      mix-blend-mode: multiply;
+      opacity: 0.75;
+      transition: transform 0.4s ease;
+    }
+
+    .riso-card .riso-shape:first-child {
+      animation: shapeFloat1 4s ease-in-out infinite;
+    }
+
+    .riso-card .riso-shape:last-child {
+      animation: shapeFloat2 5s ease-in-out infinite 0.5s;
+    }
+
+    @keyframes shapeFloat1 {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(-3px, -4px); }
+    }
+
+    @keyframes shapeFloat2 {
+      0%, 100% { transform: translate(20px, 10px); }
+      50% { transform: translate(23px, 6px); }
+    }
+
+    .riso-card:hover .riso-shape:first-child {
+      animation: none;
+      transform: translate(-5px, -5px);
+    }
+
+    .riso-card:hover .riso-shape:last-child {
+      animation: none;
+      transform: translate(25px, 15px);
+    }
+
+    .riso-title {
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: clamp(9px, 1.5vw, 11px);
+      color: #1a1a1a;
+      text-transform: uppercase;
+      margin-top: clamp(8px, 1.5vw, 14px);
+      line-height: 1.3;
+      position: relative;
+    }
+
+    .riso-desc {
+      font-family: 'Libre Baskerville', serif;
+      font-size: clamp(8px, 1.3vw, 10px);
+      color: #555;
+      margin-top: clamp(4px, 1vw, 8px);
+      line-height: 1.5;
+      font-style: italic;
+      position: relative;
+    }
+
+    .card-type {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .card-type.healthy { background: #4a9c8c; }
+    .card-type.dysfunction { background: #c76c5b; }
+
+    /* TRANSITION OVERLAY */
+    .transition-overlay {
+      position: fixed;
+      inset: 0;
+      background: #e9e4dc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .transition-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .transition-content {
+      text-align: center;
+    }
+
+    .transition-num {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(80px, 20vw, 120px);
+      color: #c76c5b;
+      line-height: 1;
+      opacity: 0;
+      transform: scale(0.5);
+      animation: numReveal 0.6s ease forwards;
+    }
+
+    .transition-name {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(10px, 2vw, 14px);
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      color: #8b7355;
+      margin-top: 16px;
+      opacity: 0;
+      animation: fadeUp 0.4s ease 0.3s forwards;
+    }
+
+    @keyframes numReveal {
+      from { opacity: 0; transform: scale(0.5); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* RESULTS SCREEN */
+    .results-header {
+      text-align: center;
+      margin-bottom: 40px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease 0.2s forwards;
+    }
+
+    .results-header-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: #8b7355;
+      margin-bottom: 8px;
+    }
+
+    .results-header-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(24px, 5vw, 32px);
+      color: #1a1a1a;
+    }
+
+    .results-cards {
+      display: flex;
+      gap: clamp(12px, 2vw, 20px);
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 60px;
+    }
+
+    .result-card-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    .result-card-wrapper.revealed {
+      animation: cardReveal 0.5s ease forwards;
+    }
+
+    @keyframes cardReveal {
+      from { opacity: 0; transform: translateY(30px) scale(0.9); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .result-card-position {
+      font-size: clamp(8px, 1.5vw, 10px);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #8b7355;
+    }
+
+    .result-card-position span {
+      color: #c76c5b;
+      font-weight: 700;
+    }
+
+    .result-card {
+      width: clamp(110px, 18vw, 140px);
+      height: clamp(160px, 26vw, 200px);
+      background: #f5f1ea;
+      border-radius: 8px;
+      padding: clamp(10px, 1.5vw, 14px);
+      position: relative;
+      overflow: visible;
+      box-shadow: 
+        2px 2px 0 rgba(0,0,0,0.04),
+        0 4px 16px rgba(0,0,0,0.05);
+    }
+
+    .result-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 8px;
+      background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      opacity: 0.08;
+      pointer-events: none;
+    }
+
+    .result-card::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #c76c5b, #4a9c8c, #e8b44a, #c76c5b);
+      background-size: 300% 300%;
+      z-index: -1;
+      animation: glowRotate 4s ease infinite;
+      opacity: 0.8;
+    }
+
+    @keyframes glowRotate {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .result-card-wrapper:nth-child(1) .result-card { animation: drift-1 5s ease-in-out infinite; }
+    .result-card-wrapper:nth-child(2) .result-card { animation: drift-2 6s ease-in-out infinite; }
+    .result-card-wrapper:nth-child(3) .result-card { animation: drift-3 5.5s ease-in-out infinite; }
+    .result-card-wrapper:nth-child(4) .result-card { animation: drift-4 6.5s ease-in-out infinite; }
+
+    @keyframes drift-1 {
+      0%, 100% { transform: rotate(-1.5deg) translateY(0); }
+      50% { transform: rotate(0deg) translateY(-6px); }
+    }
+
+    @keyframes drift-2 {
+      0%, 100% { transform: rotate(1deg) translateY(0); }
+      50% { transform: rotate(2deg) translateY(-8px); }
+    }
+
+    @keyframes drift-3 {
+      0%, 100% { transform: rotate(-0.5deg) translateY(0); }
+      50% { transform: rotate(1deg) translateY(-5px); }
+    }
+
+    @keyframes drift-4 {
+      0%, 100% { transform: rotate(1.5deg) translateY(0); }
+      50% { transform: rotate(-0.5deg) translateY(-7px); }
+    }
+
+    .result-card .riso-shape:first-child {
+      animation: shapeFloat1 4.5s ease-in-out infinite;
+    }
+
+    .result-card .riso-shape:last-child {
+      animation: shapeFloat2 5.5s ease-in-out infinite 0.3s;
+    }
+
+    .result-card .riso-icon { height: 45%; }
+    .result-card .riso-title { 
+      font-size: clamp(7px, 1.2vw, 9px); 
+      margin-top: clamp(6px, 1vw, 10px); 
+    }
+    .result-card .riso-desc { 
+      font-size: clamp(6px, 1vw, 8px); 
+      margin-top: clamp(3px, 0.5vw, 6px); 
+    }
+
+    /* READING */
+    .reading-container {
+      max-width: 580px;
+      width: 100%;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    .reading-container.revealed {
+      animation: fadeUp 0.6s ease forwards;
+    }
+
+    .riso-reading {
+      background: #f5f1ea;
+      padding: clamp(28px, 5vw, 48px) clamp(20px, 4vw, 44px);
+      border-radius: 8px;
+      position: relative;
+      box-shadow: 
+        2px 2px 0 rgba(0,0,0,0.04),
+        0 8px 30px rgba(0,0,0,0.05);
+      overflow: hidden;
+    }
+
+    .riso-reading::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      opacity: 0.05;
+      pointer-events: none;
+    }
+
+    /* TIER BADGE */
+    .reading-tier-section {
+      text-align: center;
+      margin-bottom: 32px;
+      position: relative;
+    }
+
+    .reading-tier-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: #8b7355;
+      margin-bottom: 12px;
+    }
+
+    .reading-tier {
+      display: inline-block;
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(12px, 2vw, 14px);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      padding: 12px 24px;
+      border-radius: 4px;
+      position: relative;
+    }
+
+    .reading-tier.critical {
+      background: rgba(199, 108, 91, 0.15);
+      color: #c76c5b;
+      border: 2px solid #c76c5b;
+    }
+
+    .reading-tier.at-risk {
+      background: rgba(232, 180, 74, 0.15);
+      color: #b8860b;
+      border: 2px solid #e8b44a;
+    }
+
+    .reading-tier.emerging {
+      background: rgba(74, 127, 181, 0.15);
+      color: #4a7fb5;
+      border: 2px solid #4a7fb5;
+    }
+
+    .reading-tier.strong {
+      background: rgba(74, 156, 140, 0.15);
+      color: #4a9c8c;
+      border: 2px solid #4a9c8c;
+    }
+
+    .reading-archetype {
+      text-align: center;
+      margin-bottom: 36px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid rgba(0,0,0,0.08);
+      position: relative;
+    }
+
+    .reading-archetype-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: #8b7355;
+      margin-bottom: 12px;
+    }
+
+    .reading-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(28px, 6vw, 40px);
+      color: #1a1a1a;
+      line-height: 1.1;
+      position: relative;
+    }
+
+    .reading-body {
+      position: relative;
+    }
+
+    .reading-body p {
+      font-family: 'Libre Baskerville', serif;
+      font-size: clamp(14px, 2.5vw, 16px);
+      color: #2a2a2a;
+      line-height: 1.85;
+      margin-bottom: 20px;
+    }
+
+    .reading-body .killer-line {
+      font-size: clamp(15px, 3vw, 18px);
+      color: #1a1a1a;
+      font-style: italic;
+      margin-top: 28px;
+      padding-left: clamp(16px, 3vw, 24px);
+      border-left: 4px solid #c76c5b;
+      line-height: 1.7;
+    }
+
+    .reading-link-section {
+      margin-top: 40px;
+      padding-top: 32px;
+      border-top: 1px solid rgba(0,0,0,0.08);
+      position: relative;
+    }
+
+    .reading-link-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #4a9c8c;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .reading-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(10px, 1.5vw, 12px);
+      font-weight: 700;
+      color: #1a1a1a;
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: clamp(12px, 2vw, 16px) clamp(16px, 3vw, 24px);
+      background: transparent;
+      border: 2px solid #1a1a1a;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .reading-link::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: #4a9c8c;
+      transform: translate(4px, 4px);
+      z-index: -1;
+      transition: transform 0.2s ease;
+    }
+
+    .reading-link:hover {
+      transform: translate(2px, 2px);
+    }
+
+    .reading-link:hover::before {
+      transform: translate(2px, 2px);
+    }
+
+    .reading-link-source {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 400;
+      color: #5a5a5a;
+      text-transform: none;
+      letter-spacing: 0;
+      padding-left: 12px;
+      border-left: 1px solid rgba(0,0,0,0.2);
+    }
+
+    /* SHARE SECTION */
+    .share-section {
+      margin-top: 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      flex-wrap: wrap;
+    }
+
+    .share-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #8b7355;
+      font-weight: 700;
+    }
+
+    .share-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .share-btn {
+      width: 44px;
+      height: 44px;
+      background: #2a2a2a;
+      color: #f5f1ea;
+      border: none;
+      border-radius: 6px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .share-btn:hover {
+      background: #c76c5b;
+      transform: translateY(-3px);
+      box-shadow: 0 4px 12px rgba(199, 108, 91, 0.3);
+    }
+
+    .share-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #2a2a2a;
+      color: #f5f1ea;
+      padding: 16px 24px;
+      border-radius: 8px;
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      z-index: 1000;
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .restart-section {
+      margin-top: 48px;
+      text-align: center;
+    }
+
+    .btn-secondary {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      color: #8b7355;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      padding: 14px 28px;
+      background: transparent;
+      border: 1px solid #8b7355;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #8b7355;
+      color: #f5f1ea;
+    }
+
+    /* DECORATIVE BACKGROUND */
+    .deco-shape {
+      position: fixed;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+      opacity: 0.025;
+      z-index: -1;
+    }
+
+    .deco-1 {
+      width: 500px;
+      height: 500px;
+      background: #c76c5b;
+      border-radius: 50%;
+      top: -200px;
+      right: -150px;
+      animation: float-bg 15s ease-in-out infinite;
+    }
+
+    .deco-2 {
+      width: 300px;
+      height: 300px;
+      background: #4a9c8c;
+      bottom: -100px;
+      left: -100px;
+      animation: float-bg 18s ease-in-out infinite 3s;
+    }
+
+    @keyframes float-bg {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      50% { transform: translate(40px, 40px) rotate(10deg); }
+    }
+
+    /* SOUND TOGGLE */
+    .sound-toggle {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 48px;
+      height: 48px;
+      background: #f5f1ea;
+      border: 2px solid #8b7355;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .sound-toggle:hover {
+      transform: scale(1.1);
+      border-color: #c76c5b;
+    }
+
+    .sound-toggle svg {
+      width: 24px;
+      height: 24px;
+      fill: #8b7355;
+      transition: fill 0.2s ease;
+    }
+
+    .sound-toggle:hover svg {
+      fill: #c76c5b;
+    }
+
+    .sound-toggle.muted svg {
+      opacity: 0.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="deco-shape deco-1"></div>
+  <div class="deco-shape deco-2"></div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Sound Toggle -->
+  <button class="sound-toggle" id="sound-toggle" onclick="toggleSound()" title="Toggle sound">
+    <svg id="sound-icon" viewBox="0 0 24 24">
+      <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+    </svg>
+  </button>
+
+  <div class="transition-overlay" id="transition-overlay">
+    <div class="transition-content">
+      <div class="transition-num" id="transition-num">II</div>
+      <div class="transition-name" id="transition-name">The Translation</div>
+    </div>
+  </div>
+
+  <!-- INTRO SCREEN -->
+  <div id="intro-screen" class="screen active visible">
+    <div class="intro-content">
+      <h1 class="intro-title">Org Tarot</h1>
+      <p class="intro-subtitle">A reading for your organization's strategic soul</p>
+      
+      <div class="intro-positions">
+        <div class="intro-position">
+          <div class="intro-position-num">I</div>
+          <div class="intro-position-name">Signal</div>
+        </div>
+        <div class="intro-position">
+          <div class="intro-position-num">II</div>
+          <div class="intro-position-name">Translation</div>
+        </div>
+        <div class="intro-position">
+          <div class="intro-position-num">III</div>
+          <div class="intro-position-name">Friction</div>
+        </div>
+        <div class="intro-position">
+          <div class="intro-position-num">IV</div>
+          <div class="intro-position-name">Outcome</div>
+        </div>
+      </div>
+
+      <p class="intro-whisper">Four cards. Be honest.</p>
+
+      <button class="btn-primary" onclick="startReading()">Begin Reading</button>
+    </div>
+  </div>
+
+  <!-- SELECTION SCREEN -->
+  <div id="selection-screen" class="screen">
+    <div class="selected-display">
+      <div class="selected-slot current" id="slot-0">
+        <span class="selected-slot-num">I</span>
+        <span class="selected-slot-name">Signal</span>
+      </div>
+      <div class="selected-slot" id="slot-1">
+        <span class="selected-slot-num">II</span>
+        <span class="selected-slot-name">Translation</span>
+      </div>
+      <div class="selected-slot" id="slot-2">
+        <span class="selected-slot-num">III</span>
+        <span class="selected-slot-name">Friction</span>
+      </div>
+      <div class="selected-slot" id="slot-3">
+        <span class="selected-slot-num">IV</span>
+        <span class="selected-slot-name">Outcome</span>
+      </div>
+    </div>
+
+    <div class="selection-header">
+      <div class="selection-step">Step <span id="current-step">1</span> of 4</div>
+      <h2 class="selection-position" id="position-name">I. The Signal</h2>
+      <p class="selection-prompt" id="position-prompt">Think about your last strategy communication from leadership. What happened?</p>
+    </div>
+
+    <div class="card-stage">
+      <div class="card-grid" id="card-grid"></div>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="results-screen" class="screen">
+    <div class="results-header">
+      <div class="results-header-label">Your Spread</div>
+      <div class="results-header-title">Four cards. One story.</div>
+    </div>
+
+    <div class="results-cards" id="results-cards"></div>
+    
+    <div class="reading-container" id="reading-container">
+      <div class="riso-reading">
+        <div class="reading-tier-section">
+          <div class="reading-tier-label">Strategic Health</div>
+          <div class="reading-tier critical" id="reading-tier">Critical</div>
+        </div>
+
+        <div class="reading-archetype">
+          <div class="reading-archetype-label">Your org is</div>
+          <div class="reading-title" id="reading-archetype">The Feedback Void</div>
+        </div>
+        
+        <div class="reading-body" id="reading-body"></div>
+
+        <div class="reading-link-section">
+          <div class="reading-link-label">Go deeper</div>
+          <a href="#" class="reading-link" id="reading-link" target="_blank">
+            <span id="reading-link-title">Why Strategy Dies in Translation</span>
+            <span class="reading-link-source">
+              <span id="reading-link-source">Substack</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="share-section">
+          <span class="share-label">Share</span>
+          <div class="share-buttons">
+            <!-- LinkedIn -->
+            <button class="share-btn" title="Share on LinkedIn" onclick="shareLinkedIn()">
+              <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            </button>
+            <!-- X (Twitter) -->
+            <button class="share-btn" title="Share on X" onclick="shareTwitter()">
+              <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </button>
+            <!-- WhatsApp -->
+            <button class="share-btn" title="Share on WhatsApp" onclick="shareWhatsApp()">
+              <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            </button>
+            <!-- Email -->
+            <button class="share-btn" title="Share via Email" onclick="shareEmail()">
+              <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+            </button>
+            <!-- Slack -->
+            <button class="share-btn" title="Copy for Slack" onclick="shareSlack()">
+              <svg viewBox="0 0 24 24"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/></svg>
+            </button>
+            <!-- Copy Link -->
+            <button class="share-btn" title="Copy Link" onclick="copyLink()">
+              <svg viewBox="0 0 24 24"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="restart-section">
+        <button class="btn-secondary" onclick="restart()">Draw Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // CARDS BY POSITION
+    // ============================================
+    const cardsByPosition = {
+      // POSITION 0: THE SIGNAL
+      0: [
+        {
+          id: 1,
+          title: "The Shower Thought",
+          desc: "CEO's morning idea is now blocking three teams",
+          type: "dysfunction",
+          traits: ["top-down", "impulsive", "chaos"],
+          colors: { shape1: "#c76c5b", shape2: "#4a9c8c", s1: "circle", s2: "square" }
+        },
+        {
+          id: 2,
+          title: "Strategy by Slide",
+          desc: "47 pages. Zero choices made.",
+          type: "dysfunction",
+          traits: ["theater", "no-tradeoff", "performance"],
+          colors: { shape1: "#4a7fb5", shape2: "#7b68a6", s1: "square", s2: "circle" }
+        },
+        {
+          id: 3,
+          title: "The 10-Year Mirage",
+          desc: "Vision created by people who won't be here in two years",
+          type: "dysfunction",
+          traits: ["theater", "disconnected", "no-ownership"],
+          colors: { shape1: "#7b68a6", shape2: "#e8b44a", s1: "square", s2: "circle" }
+        },
+        {
+          id: 4,
+          title: "The Uncomfortable Bet",
+          desc: "They chose one path. Explicitly said no to another.",
+          type: "healthy",
+          traits: ["clarity", "trade-off", "courage"],
+          colors: { shape1: "#4a9c8c", shape2: "#e8b44a", s1: "square", s2: "circle" }
+        },
+        {
+          id: 5,
+          title: "The Real Talk",
+          desc: "Hard truths shared. No sugarcoating.",
+          type: "healthy",
+          traits: ["transparency", "clarity", "trust"],
+          colors: { shape1: "#4a9c8c", shape2: "#4a7fb5", s1: "circle", s2: "pill" }
+        }
+      ],
+      
+      // POSITION 1: THE TRANSLATION
+      1: [
+        {
+          id: 6,
+          title: "Alignment Theater",
+          desc: "Everyone nods. Nobody disagrees. Nothing changes.",
+          type: "dysfunction",
+          traits: ["performance", "consensus", "gap"],
+          colors: { shape1: "#4a7fb5", shape2: "#e8b44a", s1: "circle", s2: "circle" }
+        },
+        {
+          id: 7,
+          title: "The Telephone Game",
+          desc: "Original message unrecognizable by level three",
+          type: "dysfunction",
+          traits: ["gap", "distortion", "chaos"],
+          colors: { shape1: "#e8b44a", shape2: "#c76c5b", s1: "circle", s2: "square" }
+        },
+        {
+          id: 8,
+          title: "The HiPPO",
+          desc: "Highest paid person's opinion always wins",
+          type: "dysfunction",
+          traits: ["top-down", "politics", "consensus"],
+          colors: { shape1: "#c76c5b", shape2: "#e8b44a", s1: "circle", s2: "circle" }
+        },
+        {
+          id: 9,
+          title: "The Infinite Loop",
+          desc: "Discuss, align, revisit, realign. Never decide.",
+          type: "dysfunction",
+          traits: ["paralysis", "consensus", "avoidance"],
+          colors: { shape1: "#4a7fb5", shape2: "#4a9c8c", s1: "circle", s2: "circle" }
+        },
+        {
+          id: 10,
+          title: "The Circuit",
+          desc: "Strategy translated clearly. Questions welcomed.",
+          type: "healthy",
+          traits: ["feedback-loop", "transparency", "connected"],
+          colors: { shape1: "#4a9c8c", shape2: "#4a7fb5", s1: "pill", s2: "circle" }
+        }
+      ],
+      
+      // POSITION 2: THE FRICTION
+      2: [
+        {
+          id: 11,
+          title: "The Underbelly",
+          desc: "The real conversation happens after the meeting",
+          type: "dysfunction",
+          traits: ["hidden", "gap", "politics"],
+          colors: { shape1: "#4a9c8c", shape2: "#8b7355", s1: "pill", s2: "circle" }
+        },
+        {
+          id: 12,
+          title: "Calendar Tetris",
+          desc: "No time to think, only time to meet",
+          type: "dysfunction",
+          traits: ["busy", "no-space", "reactive"],
+          colors: { shape1: "#e8b44a", shape2: "#4a7fb5", s1: "square", s2: "square" }
+        },
+        {
+          id: 13,
+          title: "The Echo Chamber",
+          desc: "Ideas flow down. Reality never flows up.",
+          type: "dysfunction",
+          traits: ["top-down", "feedback-void", "gap"],
+          colors: { shape1: "#c76c5b", shape2: "#8b7355", s1: "circle", s2: "square" }
+        },
+        {
+          id: 14,
+          title: "The Reorg Cycle",
+          desc: "Restructure instead of decide",
+          type: "dysfunction",
+          traits: ["avoidance", "theater", "chaos"],
+          colors: { shape1: "#8b7355", shape2: "#c76c5b", s1: "circle", s2: "pill" }
+        },
+        {
+          id: 15,
+          title: "The Kill Decision",
+          desc: "Something got cut. And it stayed cut.",
+          type: "healthy",
+          traits: ["discipline", "trade-off", "follow-through"],
+          colors: { shape1: "#4a9c8c", shape2: "#4a7fb5", s1: "circle", s2: "square" }
+        }
+      ],
+      
+      // POSITION 3: THE OUTCOME
+      3: [
+        {
+          id: 16,
+          title: "The Slow Fade",
+          desc: "Nobody notices until it's too late",
+          type: "dysfunction",
+          traits: ["drift", "invisible", "abandoned"],
+          colors: { shape1: "#7b68a6", shape2: "#4a9c8c", s1: "square", s2: "circle" }
+        },
+        {
+          id: 17,
+          title: "The Zombie OKR",
+          desc: "Q1 objective still in status updates, never worked on",
+          type: "dysfunction",
+          traits: ["abandoned", "theater", "no-follow-through"],
+          colors: { shape1: "#8b7355", shape2: "#7b68a6", s1: "pill", s2: "circle" }
+        },
+        {
+          id: 18,
+          title: "The Metric Mirage",
+          desc: "Dashboard is green. Customers are churning.",
+          type: "dysfunction",
+          traits: ["measurement", "disconnected", "theater"],
+          colors: { shape1: "#4a9c8c", shape2: "#c76c5b", s1: "square", s2: "circle" }
+        },
+        {
+          id: 19,
+          title: "Priority Roulette",
+          desc: "What we shipped has nothing to do with Q1 goals",
+          type: "dysfunction",
+          traits: ["chaos", "no-follow-through", "reactive"],
+          colors: { shape1: "#e8b44a", shape2: "#c76c5b", s1: "circle", s2: "square" }
+        },
+        {
+          id: 20,
+          title: "The Follow-Through",
+          desc: "Initiative from six months ago is still measured",
+          type: "healthy",
+          traits: ["discipline", "follow-through", "measurement"],
+          colors: { shape1: "#4a7fb5", shape2: "#4a9c8c", s1: "circle", s2: "pill" }
+        }
+      ]
+    };
+
+    // ============================================
+    // POSITIONS
+    // ============================================
+    const positions = [
+      { num: "I", name: "The Signal", prompt: "Think about your last strategy communication from leadership. What happened?" },
+      { num: "II", name: "The Translation", prompt: "How does strategy get interpreted one level down? What's the pattern?" },
+      { num: "III", name: "The Friction", prompt: "Where do things get stuck or lost? What's the recurring blocker?" },
+      { num: "IV", name: "The Outcome", prompt: "What actually happens on the ground? What's the end result?" }
+    ];
+
+    // ============================================
+    // ARCHETYPES - Pattern-based system
+    // ============================================
+    const archetypes = [
+      // CRITICAL TIER (0-1 healthy)
+      {
+        id: "void",
+        name: "The Void",
+        tier: "critical",
+        tierLabel: "Critical",
+        patterns: ["DDDD"],
+        traitTriggers: [],
+        paragraphs: [
+          "Strategy enters your organization and disappears. Not rejected—just absorbed into the noise until nothing recognizable remains.",
+          "There's no single point of failure because there's no single point of anything. Each layer has its own reality, its own priorities, its own version of what matters."
+        ],
+        killerLine: "You don't have a strategy problem. You have a coherence problem. Nothing connects to anything.",
+        article: { title: "Why Strategy Dies in Translation", source: "Substack", url: "#" }
+      },
+      {
+        id: "theater",
+        name: "The Strategy Theater",
+        tier: "critical",
+        tierLabel: "Critical",
+        patterns: ["DDDD"],
+        traitTriggers: ["theater", "performance", "no-tradeoff", "consensus"],
+        paragraphs: [
+          "Your strategy process is impressive. The decks are polished. The offsites are expensive. The alignment sessions have excellent catering.",
+          "None of it changes what people do on Monday. The performance of strategy has replaced the practice of it. Everyone knows the script. Nobody believes the play."
+        ],
+        killerLine: "A strategy without trade-offs isn't a strategy. It's a wish list with better formatting.",
+        article: { title: "Strategy vs. Strategic Planning", source: "Substack", url: "#" }
+      },
+      {
+        id: "pinball",
+        name: "The Pinball",
+        tier: "critical",
+        tierLabel: "Critical",
+        patterns: ["DDDD"],
+        traitTriggers: ["chaos", "reactive", "impulsive", "no-follow-through"],
+        paragraphs: [
+          "Your organization bounces from priority to priority, pinging off whatever input hit last. Last week's urgent is this week's \"wait, what happened to that?\"",
+          "It's not that people don't care about focus. It's that every new signal triggers a new direction. The strategy isn't wrong—it's just constantly interrupted by the next strategy."
+        ],
+        killerLine: "You're not agile. You're just easily distracted.",
+        article: { title: "Why Focus Feels Impossible", source: "Substack", url: "#" }
+      },
+      {
+        id: "echo-chamber",
+        name: "The Echo Chamber",
+        tier: "critical",
+        tierLabel: "Critical",
+        patterns: ["DDDD"],
+        traitTriggers: ["top-down", "feedback-void", "politics", "hidden", "gap"],
+        paragraphs: [
+          "Information flows one direction: down. What flows up has been filtered, softened, made palatable. The organization has learned what leadership wants to hear, and delivers exactly that.",
+          "The gap between what's said in the boardroom and what's known on the floor grows wider every quarter. By the time reality surfaces, it's called a surprise."
+        ],
+        killerLine: "The people closest to the problem are farthest from the decision.",
+        article: { title: "Breaking the Information Hierarchy", source: "Substack", url: "#" }
+      },
+      
+      // AT RISK TIER (1-2 healthy, specific patterns)
+      {
+        id: "lost-in-translation",
+        name: "Lost in Translation",
+        tier: "at-risk",
+        tierLabel: "At Risk",
+        patterns: ["HDDD", "HHDD"],
+        traitTriggers: ["gap", "distortion"],
+        paragraphs: [
+          "Leadership did their job. The signal was clear. Real choices were made, maybe even communicated well.",
+          "Then it hit the next layer and became unrecognizable. Not through malice—through entropy. Each retelling sanded down the edges until the uncomfortable bet became a comfortable platitude. The strategy that reached the teams is not the strategy that left the room."
+        ],
+        killerLine: "Your strategy didn't fail. It just never arrived.",
+        article: { title: "Why Strategy Dies in Translation", source: "Substack", url: "#" }
+      },
+      {
+        id: "buffer",
+        name: "The Buffer",
+        tier: "at-risk",
+        tierLabel: "At Risk",
+        patterns: ["DHDD", "DDHD", "DHHD"],
+        traitTriggers: ["top-down", "impulsive"],
+        paragraphs: [
+          "Leadership throws chaos. Middle management catches it, absorbs it, translates it into something the teams can actually use. They're the immune system between executive whiplash and execution reality.",
+          "It works. Until it doesn't. The buffers burn out, leave, or get promoted into the chaos layer themselves. Then there's nothing between the signal and the ground."
+        ],
+        killerLine: "Your organization runs on the people who've learned to ignore the people above them.",
+        article: { title: "The Middle Management Tax", source: "Substack", url: "#" }
+      },
+      {
+        id: "workaround",
+        name: "The Workaround",
+        tier: "at-risk",
+        tierLabel: "At Risk",
+        patterns: ["DDDH"],
+        traitTriggers: [],
+        paragraphs: [
+          "By every measure, this shouldn't work. The signal is noise. Translation is broken. Friction is everywhere. And yet—things ship. Outcomes happen.",
+          "Somewhere in your organization, people have built an underground railroad around the dysfunction. They've learned to work despite the system, not through it. This is a testament to their resilience and a warning about your fragility."
+        ],
+        killerLine: "Your best people are succeeding in spite of you. They won't do it forever.",
+        article: { title: "When Heroes Become a Liability", source: "Substack", url: "#" }
+      },
+      {
+        id: "cliff",
+        name: "The Cliff",
+        tier: "at-risk",
+        tierLabel: "At Risk",
+        patterns: ["HHDD"],
+        traitTriggers: ["no-follow-through", "abandoned", "drift"],
+        paragraphs: [
+          "The strategy is sound. Leadership alignment is real. The first layer of translation actually works.",
+          "Then it falls off a cliff. Somewhere between \"aligned\" and \"shipped,\" everything breaks. The plans are right. The follow-through isn't. You've perfected the art of deciding and lost the art of doing."
+        ],
+        killerLine: "You've got a great strategy and no strategy execution. That's just a story you tell at board meetings.",
+        article: { title: "The Execution Gap", source: "Substack", url: "#" }
+      },
+      
+      // EMERGING TIER (2-3 healthy)
+      {
+        id: "last-mile",
+        name: "The Last Mile",
+        tier: "emerging",
+        tierLabel: "Emerging",
+        patterns: ["HHHD"],
+        traitTriggers: ["drift", "abandoned", "no-follow-through"],
+        paragraphs: [
+          "You've done the hard parts. Clear signal. Clean translation. Friction managed. The strategy survives almost the entire journey through your organization.",
+          "Then it dies in the last mile. The thing that ships doesn't match the thing that was decided. Not because of disagreement—because of drift, distraction, or the slow fade of attention. You keep getting to 90%."
+        ],
+        killerLine: "You're not failing at strategy. You're failing at finishing.",
+        article: { title: "The Last Mile Problem", source: "Substack", url: "#" }
+      },
+      {
+        id: "gatekeeper",
+        name: "The Gatekeeper",
+        tier: "emerging",
+        tierLabel: "Emerging",
+        patterns: ["HDHH", "DHHH", "HHDH"],
+        traitTriggers: [],
+        paragraphs: [
+          "There's a chokepoint in your organization. One layer, one function, one translation step where clarity goes to die. Everything upstream and downstream works. This one point doesn't.",
+          "You probably already know where it is. You probably already know who it is. The question is whether you'll address it or keep routing around it until the workarounds become the system."
+        ],
+        killerLine: "Everyone knows where the blockage is. Nobody's cleared it.",
+        article: { title: "Unblocking the Bottleneck", source: "Substack", url: "#" }
+      },
+      {
+        id: "oscillator",
+        name: "The Oscillator",
+        tier: "emerging",
+        tierLabel: "Emerging",
+        patterns: ["HDHD", "DHDH"],
+        traitTriggers: [],
+        paragraphs: [
+          "Your organization works in pulses. Clear signal, broken translation, good friction management, poor outcome. Or vice versa. The pattern alternates.",
+          "This creates a strange experience: things feel like they're working and not working at the same time. Because they are. The chain is only as strong as its weakest links, and you've got two of them, spaced just far enough apart to confuse diagnosis."
+        ],
+        killerLine: "It's not consistently broken. That's why it's so hard to fix.",
+        article: { title: "The Intermittent Failure", source: "Substack", url: "#" }
+      },
+      {
+        id: "underground",
+        name: "The Underground",
+        tier: "emerging",
+        tierLabel: "Emerging",
+        patterns: ["DDHH"],
+        traitTriggers: [],
+        paragraphs: [
+          "Leadership isn't providing clarity. The signal from the top is noise, theater, or chaos. And yet—the organization functions. Friction gets managed. Outcomes happen.",
+          "Because somewhere along the line, people stopped waiting for the strategy and started making their own. This works until the underground strategy and the official strategy collide. Then you get civil war."
+        ],
+        killerLine: "Your real strategy lives two levels below the people who think they're setting it.",
+        article: { title: "Bottom-Up Strategy", source: "Substack", url: "#" }
+      },
+      
+      // STRONG TIER (3-4 healthy)
+      {
+        id: "bright-spot",
+        name: "The Bright Spot",
+        tier: "strong",
+        tierLabel: "Strong",
+        patterns: ["HHHD", "HHDH", "HDHH", "DHHH"],
+        minHealthy: 3,
+        traitTriggers: [],
+        paragraphs: [
+          "Something's working here. Not everything—there's still a weak point in the chain. But the foundation is real. Clarity exists. Translation happens. Follow-through lands.",
+          "The question now is whether you can diagnose and fix the remaining gap, or whether you'll let it slowly infect the healthy parts. Organizational health isn't stable—it's maintained."
+        ],
+        killerLine: "You've got proof it's possible. Now make it the standard.",
+        article: { title: "Scaling What Works", source: "Substack", url: "#" }
+      },
+      {
+        id: "machine",
+        name: "The Machine",
+        tier: "strong",
+        tierLabel: "Strong",
+        patterns: ["HHHH"],
+        traitTriggers: ["discipline", "clarity", "transparency", "connected"],
+        paragraphs: [
+          "This is rare. Your organization makes real choices, communicates them clearly, translates them faithfully, manages friction honestly, and follows through to outcomes.",
+          "Strategy isn't a document here—it's a practice. Trade-offs are made and held. Information flows both directions. The gap between intention and execution is narrow enough to manage."
+        ],
+        killerLine: "The hard part isn't getting here. It's staying here.",
+        article: { title: "What Strategic Clarity Actually Looks Like", source: "Substack", url: "#" }
+      },
+      {
+        id: "anomaly",
+        name: "The Anomaly",
+        tier: "strong",
+        tierLabel: "Strong",
+        patterns: ["HHHH"],
+        traitTriggers: ["theater", "performance"],
+        paragraphs: [
+          "Four healthy cards. Either your organization is genuinely exceptional, or someone just took this quiz the way they wished things were instead of the way things are.",
+          "We'll take you at your word. But here's a test: show this result to the most candid person three levels down from leadership. Watch their face. That'll tell you whether this reading is real."
+        ],
+        killerLine: "If this is true, protect it. If it's not, you already know which card was the lie.",
+        article: { title: "The Reality Check", source: "Substack", url: "#" }
+      }
+    ];
+
+    // ============================================
+    // STATE
+    // ============================================
+    let currentStep = 0;
+    let selectedCards = [];
+    let currentArchetype = null;
+
+    // ============================================
+    // HELPER FUNCTIONS
+    // ============================================
+    function getShapeStyle(type, color, isSecond = false) {
+      const base = `background: ${color}; position: absolute; mix-blend-mode: multiply;`;
+      switch(type) {
+        case 'circle':
+          return `${base} width: 60%; aspect-ratio: 1; border-radius: 50%; ${isSecond ? 'left: 35%; top: 25%;' : ''}`;
+        case 'square':
+          return `${base} width: 48%; aspect-ratio: 1; ${isSecond ? 'left: 35%; top: 25%; transform: rotate(15deg);' : ''}`;
+        case 'pill':
+          return `${base} width: 38%; aspect-ratio: 0.55; border-radius: 100px; ${isSecond ? 'left: 40%; top: 20%;' : 'transform: rotate(-15deg);'}`;
+        default:
+          return `${base} width: 50%; aspect-ratio: 1; border-radius: 50%;`;
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    function renderCard(card, index) {
+      return `
+        <div class="riso-card" data-id="${card.id}" onclick="selectCard(${card.id})" style="transition-delay: ${index * 0.1}s">
+          <div class="card-type ${card.type}"></div>
+          <div class="riso-icon">
+            <div class="riso-shape" style="${getShapeStyle(card.colors.s1, card.colors.shape1)}"></div>
+            <div class="riso-shape" style="${getShapeStyle(card.colors.s2, card.colors.shape2, true)}"></div>
+          </div>
+          <div class="riso-title">${card.title}</div>
+          <div class="riso-desc">${card.desc}</div>
+        </div>
+      `;
+    }
+
+    function renderResultCard(card, position) {
+      return `
+        <div class="result-card-wrapper">
+          <div class="result-card-position"><span>${position.num}</span> ${position.name}</div>
+          <div class="result-card">
+            <div class="riso-icon">
+              <div class="riso-shape" style="${getShapeStyle(card.colors.s1, card.colors.shape1)}"></div>
+              <div class="riso-shape" style="${getShapeStyle(card.colors.s2, card.colors.shape2, true)}"></div>
+            </div>
+            <div class="riso-title">${card.title}</div>
+            <div class="riso-desc">${card.desc}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => {
+        s.classList.remove('active', 'visible');
+      });
+      const screen = document.getElementById(screenId);
+      screen.classList.add('active');
+      setTimeout(() => screen.classList.add('visible'), 50);
+    }
+
+    function showTransition(num, name, callback) {
+      const overlay = document.getElementById('transition-overlay');
+      const numEl = document.getElementById('transition-num');
+      const nameEl = document.getElementById('transition-name');
+      
+      numEl.textContent = num;
+      nameEl.textContent = name;
+      numEl.style.animation = 'none';
+      nameEl.style.animation = 'none';
+      
+      setTimeout(() => {
+        numEl.style.animation = 'numReveal 0.6s ease forwards';
+        nameEl.style.animation = 'fadeUp 0.4s ease 0.3s forwards';
+      }, 10);
+      
+      overlay.classList.add('active');
+      
+      setTimeout(() => {
+        overlay.classList.remove('active');
+        if (callback) callback();
+      }, 1200);
+    }
+
+    function startReading() {
+      audio.playClick();
+      currentStep = 0;
+      selectedCards = [];
+      analytics.currentSession = {
+        started: new Date().toISOString(),
+        cards: [],
+        archetype: null,
+        tier: null,
+        pattern: null,
+        shares: [],
+        completed: false
+      };
+      
+      showTransition(positions[0].num, positions[0].name, () => {
+        showScreen('selection-screen');
+        updateSelectionScreen();
+      });
+    }
+
+    function updateSelectionScreen() {
+      const position = positions[currentStep];
+      
+      document.getElementById('current-step').textContent = currentStep + 1;
+      document.getElementById('position-name').textContent = `${position.num}. ${position.name}`;
+      document.getElementById('position-prompt').textContent = position.prompt;
+      
+      for (let i = 0; i < 4; i++) {
+        const slot = document.getElementById(`slot-${i}`);
+        slot.classList.remove('current', 'filled');
+        if (i < selectedCards.length) {
+          slot.classList.add('filled');
+        } else if (i === currentStep) {
+          slot.classList.add('current');
+        }
+      }
+      
+      const grid = document.getElementById('card-grid');
+      const cardsForPosition = cardsByPosition[currentStep];
+      grid.innerHTML = cardsForPosition.map((card, i) => renderCard(card, i)).join('');
+      
+      setTimeout(() => {
+        document.querySelectorAll('.riso-card').forEach(card => card.classList.add('dealt'));
+      }, 100);
+    }
+
+    function selectCard(cardId) {
+      const allCards = Object.values(cardsByPosition).flat();
+      const card = allCards.find(c => c.id === cardId);
+      if (!card) return;
+      
+      const cardEl = document.querySelector(`[data-id="${cardId}"]`);
+      if (cardEl) cardEl.classList.add('selecting');
+      
+      selectedCards.push(card);
+      
+      setTimeout(() => {
+        currentStep++;
+        
+        if (currentStep >= 4) {
+          showTransition('✦', 'Your Reading', () => showResults());
+        } else {
+          showTransition(positions[currentStep].num, positions[currentStep].name, () => updateSelectionScreen());
+        }
+      }, 400);
+    }
+
+    // ============================================
+    // ARCHETYPE CALCULATION - Pattern-based
+    // ============================================
+    function calculateArchetype() {
+      // Build pattern string: H for healthy, D for dysfunction
+      const pattern = selectedCards.map(c => c.type === 'healthy' ? 'H' : 'D').join('');
+      const healthyCount = selectedCards.filter(c => c.type === 'healthy').length;
+      
+      // Collect all traits from selected cards
+      const allTraits = selectedCards.flatMap(c => c.traits);
+      
+      // Find matching archetypes by pattern
+      let candidates = archetypes.filter(a => a.patterns.includes(pattern));
+      
+      // If no exact pattern match, fall back to healthy count based matching
+      if (candidates.length === 0) {
+        if (healthyCount === 0) {
+          candidates = archetypes.filter(a => a.tier === 'critical');
+        } else if (healthyCount === 1) {
+          candidates = archetypes.filter(a => a.tier === 'at-risk');
+        } else if (healthyCount === 2) {
+          candidates = archetypes.filter(a => a.tier === 'at-risk' || a.tier === 'emerging');
+        } else if (healthyCount === 3) {
+          candidates = archetypes.filter(a => a.tier === 'emerging' || a.tier === 'strong');
+        } else {
+          candidates = archetypes.filter(a => a.tier === 'strong');
+        }
+      }
+      
+      // Score candidates by trait matches
+      let bestMatch = candidates[0];
+      let bestScore = -1;
+      
+      for (const candidate of candidates) {
+        // Skip if minHealthy requirement not met
+        if (candidate.minHealthy && healthyCount < candidate.minHealthy) continue;
+        
+        // Calculate trait match score
+        let traitScore = 0;
+        if (candidate.traitTriggers && candidate.traitTriggers.length > 0) {
+          traitScore = candidate.traitTriggers.reduce((score, trigger) => {
+            return score + allTraits.filter(t => t === trigger).length;
+          }, 0);
+        }
+        
+        // Prefer archetypes with trait triggers that match
+        if (traitScore > bestScore) {
+          bestScore = traitScore;
+          bestMatch = candidate;
+        }
+      }
+      
+      // Special case: HHHH with theater traits = Anomaly
+      if (pattern === 'HHHH') {
+        const hasTheaterTraits = allTraits.some(t => ['theater', 'performance'].includes(t));
+        if (hasTheaterTraits) {
+          bestMatch = archetypes.find(a => a.id === 'anomaly') || bestMatch;
+        } else {
+          bestMatch = archetypes.find(a => a.id === 'machine') || bestMatch;
+        }
+      }
+      
+      // Default to Void if nothing else matches
+      if (!bestMatch) {
+        bestMatch = archetypes.find(a => a.id === 'void');
+      }
+      
+      return bestMatch;
+    }
+
+    function showResults() {
+      showScreen('results-screen');
+      
+      const resultsCards = document.getElementById('results-cards');
+      resultsCards.innerHTML = selectedCards.map((card, i) => renderResultCard(card, positions[i])).join('');
+      
+      setTimeout(() => {
+        document.querySelectorAll('.result-card-wrapper').forEach((wrapper, i) => {
+          setTimeout(() => wrapper.classList.add('revealed'), i * 200);
+        });
+      }, 300);
+      
+      setTimeout(() => {
+        document.getElementById('reading-container').classList.add('revealed');
+      }, 1200);
+      
+      currentArchetype = calculateArchetype();
+      
+      // Update tier badge
+      const tierEl = document.getElementById('reading-tier');
+      tierEl.textContent = currentArchetype.tierLabel;
+      tierEl.className = 'reading-tier ' + currentArchetype.tier;
+      
+      document.getElementById('reading-archetype').textContent = currentArchetype.name;
+      
+      const readingBody = document.getElementById('reading-body');
+      let bodyHTML = currentArchetype.paragraphs.map(p => `<p>${p}</p>`).join('');
+      bodyHTML += `<p class="killer-line">${currentArchetype.killerLine}</p>`;
+      readingBody.innerHTML = bodyHTML;
+      
+      document.getElementById('reading-link-title').textContent = currentArchetype.article.title;
+      document.getElementById('reading-link-source').textContent = currentArchetype.article.source;
+      document.getElementById('reading-link').href = currentArchetype.article.url;
+    }
+
+    function restart() {
+      audio.playClick();
+      document.getElementById('reading-container').classList.remove('revealed');
+      document.querySelectorAll('.result-card-wrapper').forEach(w => w.classList.remove('revealed'));
+      
+      setTimeout(() => {
+        showScreen('intro-screen');
+        currentStep = 0;
+        selectedCards = [];
+      }, 300);
+    }
+
+    // ============================================
+    // SHARE FUNCTIONS - Platform-optimized
+    // ============================================
+    function getShareUrl() {
+      return window.location.href.split('?')[0];
+    }
+
+    function shareLinkedIn() {
+      if (!currentArchetype) currentArchetype = calculateArchetype();
+      const text = `Took this 2-min org diagnostic. Apparently we're "${currentArchetype.name}" — "${currentArchetype.killerLine}"\n\nUncomfortably accurate. 👀`;
+      const url = getShareUrl();
+      
+      // Copy text to clipboard since LinkedIn doesn't support pre-filled text
+      navigator.clipboard.writeText(text + '\n\n' + url).then(() => {
+        showToast('Copied! Opening LinkedIn...');
+        setTimeout(() => {
+          window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`, '_blank');
+        }, 500);
+      });
+    }
+
+    function shareTwitter() {
+      if (!currentArchetype) currentArchetype = calculateArchetype();
+      const text = encodeURIComponent(`"${currentArchetype.killerLine}"\n\nApparently my org is "${currentArchetype.name}." Take the Org Tarot:`);
+      const url = encodeURIComponent(getShareUrl());
+      window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank');
+    }
+
+    function shareWhatsApp() {
+      if (!currentArchetype) currentArchetype = calculateArchetype();
+      const text = encodeURIComponent(`lol this nailed us 😅\n\nOur org is "${currentArchetype.name}" — "${currentArchetype.killerLine}"\n\nTry it:`);
+      const url = encodeURIComponent(getShareUrl());
+      window.open(`https://wa.me/?text=${text}%20${url}`, '_blank');
+    }
+
+    function shareEmail() {
+      if (!currentArchetype) currentArchetype = calculateArchetype();
+      const subject = encodeURIComponent(`Our org is "${currentArchetype.name}" 👀`);
+      const body = encodeURIComponent(`Took this quick org diagnostic and it was uncomfortably accurate.\n\nApparently we're "${currentArchetype.name}"\n\n"${currentArchetype.killerLine}"\n\nYou should try it: ${getShareUrl()}`);
+      window.location.href = `mailto:?subject=${subject}&body=${body}`;
+    }
+
+    function shareSlack() {
+      if (!currentArchetype) currentArchetype = calculateArchetype();
+      const text = `Our org is "${currentArchetype.name}" 😬\n\n"${currentArchetype.killerLine}"\n\nTake the Org Tarot: ${getShareUrl()}`;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Copied! Paste in Slack');
+      });
+    }
+
+    function copyLink() {
+      navigator.clipboard.writeText(getShareUrl()).then(() => {
+        showToast('Link copied!');
+      });
+    }
+
+    // ============================================
+    // ANALYTICS - Simple local tracking
+    // Press Ctrl+Shift+A to view
+    // ============================================
+    const analytics = {
+      sessions: JSON.parse(localStorage.getItem('orgTarotAnalytics') || '[]'),
+      
+      currentSession: {
+        started: new Date().toISOString(),
+        cards: [],
+        archetype: null,
+        tier: null,
+        pattern: null,
+        shares: [],
+        completed: false
+      },
+      
+      trackCardSelection(position, card) {
+        this.currentSession.cards.push({
+          position,
+          cardId: card.id,
+          cardTitle: card.title,
+          type: card.type,
+          timestamp: new Date().toISOString()
+        });
+      },
+      
+      trackResult(archetype) {
+        this.currentSession.archetype = archetype.name;
+        this.currentSession.tier = archetype.tier;
+        this.currentSession.pattern = selectedCards.map(c => c.type === 'healthy' ? 'H' : 'D').join('');
+        this.currentSession.completed = true;
+        this.save();
+      },
+      
+      trackShare(platform) {
+        this.currentSession.shares.push({
+          platform,
+          timestamp: new Date().toISOString()
+        });
+        this.save();
+      },
+      
+      save() {
+        this.sessions.push({...this.currentSession});
+        localStorage.setItem('orgTarotAnalytics', JSON.stringify(this.sessions));
+      },
+      
+      getStats() {
+        const completed = this.sessions.filter(s => s.completed);
+        const archetypes = {};
+        const tiers = {};
+        const patterns = {};
+        const shares = { total: 0, byPlatform: {} };
+        
+        completed.forEach(s => {
+          archetypes[s.archetype] = (archetypes[s.archetype] || 0) + 1;
+          tiers[s.tier] = (tiers[s.tier] || 0) + 1;
+          patterns[s.pattern] = (patterns[s.pattern] || 0) + 1;
+          s.shares.forEach(share => {
+            shares.total++;
+            shares.byPlatform[share.platform] = (shares.byPlatform[share.platform] || 0) + 1;
+          });
+        });
+        
+        return {
+          totalSessions: this.sessions.length,
+          completedSessions: completed.length,
+          archetypes,
+          tiers,
+          patterns,
+          shares
+        };
+      },
+      
+      show() {
+        const stats = this.getStats();
+        console.log('%c📊 ORG TAROT ANALYTICS', 'font-size: 20px; font-weight: bold; color: #c76c5b;');
+        console.log('%cTotal Sessions: ' + stats.totalSessions, 'font-size: 14px;');
+        console.log('%cCompleted: ' + stats.completedSessions, 'font-size: 14px;');
+        console.log('%c\nArchetypes:', 'font-size: 16px; font-weight: bold; color: #4a9c8c;');
+        console.table(stats.archetypes);
+        console.log('%c\nTiers:', 'font-size: 16px; font-weight: bold; color: #4a7fb5;');
+        console.table(stats.tiers);
+        console.log('%c\nPatterns:', 'font-size: 16px; font-weight: bold; color: #e8b44a;');
+        console.table(stats.patterns);
+        console.log('%c\nShares:', 'font-size: 16px; font-weight: bold; color: #7b68a6;');
+        console.log('Total:', stats.shares.total);
+        console.table(stats.shares.byPlatform);
+        return stats;
+      },
+      
+      clear() {
+        this.sessions = [];
+        localStorage.removeItem('orgTarotAnalytics');
+        console.log('Analytics cleared');
+      }
+    };
+
+    // Keyboard shortcut: Ctrl+Shift+A to view analytics
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && e.key === 'A') {
+        analytics.show();
+      }
+    });
+
+    // ============================================
+    // AUDIO SYSTEM - Wii-style haptic sounds
+    // ============================================
+    const audio = {
+      ctx: null,
+      masterGain: null,
+      isMuted: false,
+      
+      init() {
+        if (this.ctx) return;
+        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = 0.4;
+        this.masterGain.connect(this.ctx.destination);
+      },
+      
+      // Nintendo-style haptic click - card selection
+      playChime() {
+        if (this.isMuted) return;
+        this.init();
+        
+        const now = this.ctx.currentTime;
+        
+        // Main "bloop" - that satisfying Wii sound
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.exponentialRampToValueAtTime(1320, now + 0.08);
+        
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.15);
+        
+        // Soft harmonic pop
+        const osc2 = this.ctx.createOscillator();
+        const gain2 = this.ctx.createGain();
+        osc2.type = 'sine';
+        osc2.frequency.value = 1760;
+        gain2.gain.setValueAtTime(0.08, now + 0.02);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc2.connect(gain2);
+        gain2.connect(this.masterGain);
+        osc2.start(now + 0.02);
+        osc2.stop(now + 0.1);
+      },
+      
+      // Soft whoosh for transitions
+      playWhoosh() {
+        if (this.isMuted) return;
+        this.init();
+        
+        const now = this.ctx.currentTime;
+        
+        // Filtered noise sweep - softer
+        const noise = this.ctx.createBufferSource();
+        const buffer = this.ctx.createBuffer(1, this.ctx.sampleRate * 0.5, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < buffer.length; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        noise.buffer = buffer;
+        
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(300, now);
+        filter.frequency.exponentialRampToValueAtTime(1200, now + 0.15);
+        filter.frequency.exponentialRampToValueAtTime(400, now + 0.4);
+        filter.Q.value = 3;
+        
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0, now);
+        gain.gain.linearRampToValueAtTime(0.08, now + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+        noise.start(now);
+        
+        // Add a soft tone sweep
+        const osc = this.ctx.createOscillator();
+        const oscGain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(200, now);
+        osc.frequency.exponentialRampToValueAtTime(600, now + 0.3);
+        oscGain.gain.setValueAtTime(0.06, now);
+        oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(oscGain);
+        oscGain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      },
+      
+      // Zelda "Item Get" fanfare - da da da DAAAA!
+      playReveal() {
+        if (this.isMuted) return;
+        this.init();
+        
+        const now = this.ctx.currentTime;
+        
+        // The iconic Zelda item jingle: three short notes, one long high note
+        // D5 - D5 - D5 - G5 (held)
+        const melody = [
+          { freq: 587.33, time: 0, dur: 0.12 },      // D5 - short
+          { freq: 587.33, time: 0.15, dur: 0.12 },   // D5 - short
+          { freq: 587.33, time: 0.30, dur: 0.12 },   // D5 - short
+          { freq: 783.99, time: 0.50, dur: 0.8 },    // G5 - LOOONG (the payoff!)
+        ];
+        
+        melody.forEach((note, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          
+          // Slightly brighter sound - triangle wave for that retro feel
+          osc.type = i === 3 ? 'sine' : 'triangle';
+          osc.frequency.value = note.freq;
+          
+          const noteStart = now + note.time;
+          
+          if (i === 3) {
+            // Final note: swell up then fade
+            gain.gain.setValueAtTime(0, noteStart);
+            gain.gain.linearRampToValueAtTime(0.22, noteStart + 0.05);
+            gain.gain.setValueAtTime(0.22, noteStart + 0.3);
+            gain.gain.exponentialRampToValueAtTime(0.001, noteStart + note.dur);
+          } else {
+            // Short staccato notes
+            gain.gain.setValueAtTime(0, noteStart);
+            gain.gain.linearRampToValueAtTime(0.18, noteStart + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, noteStart + note.dur);
+          }
+          
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(noteStart);
+          osc.stop(noteStart + note.dur + 0.1);
+          
+          // Add octave harmonic for richness on final note
+          if (i === 3) {
+            const osc2 = this.ctx.createOscillator();
+            const gain2 = this.ctx.createGain();
+            osc2.type = 'sine';
+            osc2.frequency.value = note.freq * 2; // Octave up
+            gain2.gain.setValueAtTime(0, noteStart);
+            gain2.gain.linearRampToValueAtTime(0.06, noteStart + 0.05);
+            gain2.gain.exponentialRampToValueAtTime(0.001, noteStart + note.dur - 0.1);
+            osc2.connect(gain2);
+            gain2.connect(this.masterGain);
+            osc2.start(noteStart);
+            osc2.stop(noteStart + note.dur);
+          }
+        });
+      },
+      
+      // Soft haptic click
+      playClick() {
+        if (this.isMuted) return;
+        this.init();
+        
+        const now = this.ctx.currentTime;
+        
+        // Short, soft pop
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.exponentialRampToValueAtTime(440, now + 0.06);
+        
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      },
+      
+      // Very subtle hover - just a tiny tick
+      playHover() {
+        if (this.isMuted) return;
+        this.init();
+        
+        const now = this.ctx.currentTime;
+        
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        
+        osc.type = 'sine';
+        osc.frequency.value = 1200;
+        
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+        
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.04);
+      },
+      
+      toggle() {
+        this.isMuted = !this.isMuted;
+        return !this.isMuted;
+      }
+    };
+
+    // ============================================
+    // HOOK UP AUDIO TO INTERACTIONS
+    // ============================================
+    
+    // Override selectCard to add analytics and sound
+    const originalSelectCard = selectCard;
+    selectCard = function(cardId) {
+      const allCards = Object.values(cardsByPosition).flat();
+      const card = allCards.find(c => c.id === cardId);
+      if (card) {
+        analytics.trackCardSelection(currentStep, card);
+        audio.playChime();
+      }
+      originalSelectCard(cardId);
+    };
+    
+    // Override showTransition to add sound
+    const originalShowTransition = showTransition;
+    showTransition = function(num, name, callback) {
+      audio.playWhoosh();
+      originalShowTransition(num, name, callback);
+    };
+    
+    // Override showResults to add analytics and sound
+    const originalShowResults = showResults;
+    showResults = function() {
+      originalShowResults();
+      analytics.trackResult(currentArchetype);
+      setTimeout(() => audio.playReveal(), 800);
+    };
+    
+    // Override share functions to track
+    const wrapShare = (fn, platform) => {
+      return function() {
+        analytics.trackShare(platform);
+        audio.playClick();
+        fn();
+      };
+    };
+    
+    shareLinkedIn = wrapShare(shareLinkedIn, 'linkedin');
+    shareTwitter = wrapShare(shareTwitter, 'twitter');
+    shareWhatsApp = wrapShare(shareWhatsApp, 'whatsapp');
+    shareEmail = wrapShare(shareEmail, 'email');
+    shareSlack = wrapShare(shareSlack, 'slack');
+    copyLink = wrapShare(copyLink, 'copy');
+
+    // Start ambient on first interaction
+    const startAudioOnInteraction = () => {
+      audio.init(); // Just init the context for sound effects
+      document.removeEventListener('click', startAudioOnInteraction);
+    };
+    document.addEventListener('click', startAudioOnInteraction);
+
+    // Add hover sounds to cards (using mouseenter via event delegation)
+    let hoveredCardId = null;
+    document.addEventListener('mouseover', (e) => {
+      const card = e.target.closest('.riso-card');
+      if (card) {
+        const cardId = card.dataset.id;
+        if (cardId !== hoveredCardId) {
+          hoveredCardId = cardId;
+          audio.playHover();
+        }
+      } else {
+        hoveredCardId = null;
+      }
+    });
+
+    // Sound toggle function
+    function toggleSound() {
+      const isOn = audio.toggle();
+      const btn = document.getElementById('sound-toggle');
+      const icon = document.getElementById('sound-icon');
+      
+      // Toggle YouTube music
+      toggleYouTubeMusic(isOn);
+      
+      if (isOn) {
+        btn.classList.remove('muted');
+        icon.innerHTML = '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>';
+        showToast('Sound on 🔊');
+      } else {
+        btn.classList.add('muted');
+        icon.innerHTML = '<path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>';
+        showToast('Sound off 🔇');
+      }
+    }
+
+    // ============================================
+    // YOUTUBE BACKGROUND MUSIC - Corridors of Time
+    // ============================================
+    let ytPlayer = null;
+    
+    // Load YouTube IFrame API
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(tag);
+    
+    function onYouTubeIframeAPIReady() {
+      // Don't auto-create player, wait for user interaction
+    }
+    
+    function startYouTubeMusic() {
+      if (ytPlayer) {
+        ytPlayer.playVideo();
+        return;
+      }
+      
+      // Create hidden container
+      const container = document.createElement('div');
+      container.id = 'yt-container';
+      container.style.cssText = 'position:absolute;top:-9999px;left:-9999px;width:1px;height:1px;overflow:hidden;';
+      document.body.appendChild(container);
+      
+      ytPlayer = new YT.Player('yt-container', {
+        height: '1',
+        width: '1',
+        videoId: 'ESqZb7hY9Ns', // Corridors of Time 1hr loop
+        playerVars: {
+          autoplay: 1,
+          loop: 1,
+          playlist: 'ESqZb7hY9Ns',
+          controls: 0,
+          disablekb: 1,
+          fs: 0,
+          modestbranding: 1,
+          rel: 0
+        },
+        events: {
+          onReady: (e) => {
+            e.target.setVolume(50);
+            e.target.playVideo();
+          },
+          onStateChange: (e) => {
+            // If ended, replay (backup for loop)
+            if (e.data === YT.PlayerState.ENDED) {
+              e.target.playVideo();
+            }
+          }
+        }
+      });
+    }
+    
+    function toggleYouTubeMusic(play) {
+      if (!ytPlayer) return;
+      if (play) {
+        ytPlayer.playVideo();
+      } else {
+        ytPlayer.pauseVideo();
+      }
+    }
+
+    // Start music on first user interaction (required by browsers)
+    let musicStarted = false;
+    const startMusicOnInteraction = () => {
+      if (musicStarted) return;
+      musicStarted = true;
+      
+      // Small delay to ensure API is loaded
+      if (typeof YT !== 'undefined' && YT.Player) {
+        startYouTubeMusic();
+      } else {
+        // Wait for API to load
+        window.onYouTubeIframeAPIReady = () => {
+          startYouTubeMusic();
+        };
+      }
+    };
+    
+    // Attach to multiple events for better mobile support
+    ['click', 'touchstart', 'keydown'].forEach(evt => {
+      document.addEventListener(evt, startMusicOnInteraction, { once: true });
+    });
+  </script>
+</body>
+</html>
